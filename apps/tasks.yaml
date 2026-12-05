@@ -1,0 +1,64 @@
+# Kintsugi-QA config for Demo App 2: Tasks (port 8002)
+
+app: tasks
+base_url: http://localhost:8002
+
+journeys:
+  - name: tasks_login_and_add
+    file: journeys/tasks_login_and_add.json
+    critical: true
+  - name: tasks_create_and_complete
+    file: journeys/tasks_create_and_complete.json
+    critical: true
+  - name: tasks_filter_done
+    file: journeys/tasks_filter_done.json
+    critical: false
+
+health_checks:
+  - name: tasks_api
+    type: http
+    url: http://localhost:8002/health
+    every: 30s
+  - name: tasks_redis
+    type: tcp
+    host: localhost
+    port: 63792
+    every: 30s
+
+failure_threshold: 3
+
+containers:
+  - tasks-api
+  - tasks-redis
+
+allowed_actions:
+  - restart_container
+  - start_container
+  - unpause_container
+  - clear_cache
+
+forbidden_actions:
+  - delete_data
+  - remove_volume
+  - scale_to_zero
+  - change_secrets
+
+diagnosis:
+  min_confidence: 0.7
+  max_retries: 2
+
+approval:
+  mode: always_ask
+  expires_after: 15m
+  authorized_user_ids:
+    - "${SLACK_APPROVER_USER_ID}"
+
+circuit_breaker:
+  max_restarts: 2
+  window: 1h
+
+alerts:
+  slack:
+    bot_token_env: SLACK_BOT_TOKEN
+    app_token_env: SLACK_APP_TOKEN
+    channel_id: "${SLACK_CHANNEL_ID}"

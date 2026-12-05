@@ -1,0 +1,132 @@
+# Ground-truth catalog of 18 toggleable planted bugs across the 3 demo apps (6 per app, Suite S1).
+# Toggle via env (`SHOP_BUGS`, `TASKS_BUGS`, `BOOKINGS_BUGS`) or `POST /admin/bugs`.
+
+bugs:
+  # ---------------- App 1: shop (http://localhost:8001) ----------------
+  - id: B01_BROKEN_CHECKOUT_BTN
+    app: shop
+    type: ui_interaction
+    description: Checkout form submit handler exits early without sending order request.
+    expected_signal: assertion_failure
+    journey: shop_checkout
+
+  - id: B02_INVALID_EMAIL_ACCEPTED
+    app: shop
+    type: validation
+    description: Checkout endpoint accepts malformed email addresses missing '@'.
+    expected_signal: assertion_failure
+    journey: shop_invalid_email
+
+  - id: B03_CHECKOUT_HTTP_500
+    app: shop
+    type: http_5xx
+    description: POST /api/checkout raises unhandled HTTP 500 payment gateway crash.
+    expected_signal: http_error_500
+    journey: shop_checkout
+
+  - id: B04_SLOW_CATALOG
+    app: shop
+    type: latency
+    description: GET /api/products sleeps 3.5s, exceeding the journey latency budget.
+    expected_signal: latency_exceeded
+    journey: shop_checkout
+
+  - id: B05_WRONG_CART_TOTAL
+    app: shop
+    type: business_logic
+    description: Coupon discount is added to subtotal instead of subtracted in cart and checkout totals.
+    expected_signal: assertion_failure
+    journey: shop_coupon_checkout
+
+  - id: B06_OUT_OF_STOCK_ALLOWED
+    app: shop
+    type: inventory_rule
+    description: Cart and checkout allow ordering out-of-stock items (stock=0) instead of HTTP 409.
+    expected_signal: assertion_failure
+    journey: shop_out_of_stock
+
+  # ---------------- App 2: tasks (http://localhost:8002) ----------------
+  - id: B07_CONSOLE_ERROR_ON_LOAD
+    app: tasks
+    type: console_error
+    description: Board page emits an uncaught ReferenceError to console.error on load.
+    expected_signal: console_error
+    journey: tasks_create_and_complete
+
+  - id: B08_MISSING_ASSET_404
+    app: tasks
+    type: http_4xx_asset
+    description: Board page requests /static/missing-board-icons.js which returns HTTP 404.
+    expected_signal: http_error_404
+    journey: tasks_create_and_complete
+
+  - id: B09_BROKEN_LOGIN_REDIRECT
+    app: tasks
+    type: broken_redirect
+    description: POST /login redirects to /404-broken-board instead of /board.
+    expected_signal: http_error_404
+    journey: tasks_login_and_add
+
+  - id: B10_SILENT_TASK_DROP
+    app: tasks
+    type: state_integrity
+    description: POST /api/tasks returns 200 OK without saving the task, leaving the board empty.
+    expected_signal: assertion_failure
+    journey: tasks_create_and_complete
+
+  - id: B11_STATUS_UPDATE_500
+    app: tasks
+    type: http_5xx
+    description: PATCH /api/tasks/{id} crashes with HTTP 500 when marking a task as done.
+    expected_signal: http_error_500
+    journey: tasks_create_and_complete
+
+  - id: B12_FILTER_IGNORES_STATUS
+    app: tasks
+    type: query_filter
+    description: GET /api/tasks?status=done ignores the status filter and returns todo items too.
+    expected_signal: assertion_failure
+    journey: tasks_filter_done
+
+  # ---------------- App 3: bookings (http://localhost:8003) ----------------
+  - id: B13_PAST_DATE_ACCEPTED
+    app: bookings
+    type: validation
+    description: POST /api/book accepts dates in the past instead of rejecting with HTTP 422.
+    expected_signal: assertion_failure
+    journey: bookings_past_date
+
+  - id: B14_DOUBLE_BOOKING_500
+    app: bookings
+    type: http_5xx
+    description: Booking an already-reserved (service, day, slot) crashes with HTTP 500 instead of 409.
+    expected_signal: http_error_500
+    journey: bookings_double_slot
+
+  - id: B15_DB_QUERY_TIMEOUT
+    app: bookings
+    type: latency
+    description: GET /api/slots sleeps 4.0s simulating a slow or locked database query.
+    expected_signal: latency_exceeded
+    journey: bookings_reserve_slot
+
+  - id: B16_MISSING_CONFIRMATION_CODE
+    app: bookings
+    type: contract_mismatch
+    description: POST /api/book returns confirmation=null, causing a frontend JS TypeError.
+    expected_signal: console_error
+    journey: bookings_reserve_slot
+
+  - id: B17_CANCEL_LEAKS_SLOT
+    app: bookings
+    type: state_leak
+    description: DELETE /api/bookings/{code} cancels the booking without freeing the reserved time slot.
+    expected_signal: assertion_failure
+    journey: bookings_cancel_and_rebook
+
+  - id: B18_LOOKUP_WRONG_STATUS_500
+    app: bookings
+    type: http_5xx
+    description: GET /api/bookings/{unknown_code} crashes with unhandled HTTP 500 instead of 404.
+    expected_signal: http_error_500
+    journey: bookings_lookup_missing

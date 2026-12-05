@@ -1,0 +1,64 @@
+# Example target app configuration (see PRD.md Section 9).
+# Secrets (bot tokens, API keys) must always come from environment variables.
+
+app: demo-app
+base_url: http://localhost:8000
+
+journeys:
+  - name: checkout_flow
+    file: journeys/demo_checkout.json
+    critical: true
+
+health_checks:
+  - name: api
+    type: http
+    url: http://localhost:8000/health
+    every: 30s
+  - name: db
+    type: tcp
+    host: localhost
+    port: 5432
+    every: 30s
+  - name: redis
+    type: tcp
+    host: localhost
+    port: 6379
+    every: 30s
+
+failure_threshold: 3  # consecutive failures before declaring an incident
+
+containers:
+  - api
+  - db
+  - redis
+
+allowed_actions:
+  - restart_container
+  - start_container
+  - unpause_container
+
+forbidden_actions:
+  - delete_data
+  - remove_volume
+  - scale_to_zero
+  - change_secrets
+
+diagnosis:
+  min_confidence: 0.7
+  max_retries: 2
+
+approval:
+  mode: always_ask
+  expires_after: 15m
+  authorized_user_ids:
+    - "${SLACK_APPROVER_USER_ID}"
+
+circuit_breaker:
+  max_restarts: 2
+  window: 1h
+
+alerts:
+  slack:
+    bot_token_env: SLACK_BOT_TOKEN
+    app_token_env: SLACK_APP_TOKEN
+    channel_id: "${SLACK_CHANNEL_ID}"

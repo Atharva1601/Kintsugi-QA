@@ -1,0 +1,154 @@
+# Demo target stacks for Kintsugi-QA: shop (8001), tasks (8002), bookings (8003).
+# Note: `restart: "no"` is intentional so injected crashes wait for Kintsugi-QA's human-approved heal loop.
+
+services:
+  # ---------------- App 1: Shop (8001) ----------------
+  shop-db:
+    image: postgres:16-alpine
+    container_name: shop-db
+    restart: "no"
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop_dev_password
+      POSTGRES_DB: shop
+    ports:
+      - "54321:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - shop-net
+
+  shop-redis:
+    image: redis:7-alpine
+    container_name: shop-redis
+    restart: "no"
+    ports:
+      - "63791:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - shop-net
+
+  shop-api:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: shop-api
+    restart: "no"
+    environment:
+      APP_MODULE: demo_app.shop.app:app
+      PORT: "8000"
+      DB_HOST: shop-db
+      DB_PORT: "5432"
+      REDIS_HOST: shop-redis
+      REDIS_PORT: "6379"
+      ACTIVE_BUGS: "${SHOP_BUGS:-}"
+    ports:
+      - "8001:8000"
+    depends_on:
+      shop-db:
+        condition: service_healthy
+      shop-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - shop-net
+
+  # ---------------- App 2: Tasks (8002) ----------------
+  tasks-redis:
+    image: redis:7-alpine
+    container_name: tasks-redis
+    restart: "no"
+    ports:
+      - "63792:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - tasks-net
+
+  tasks-api:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: tasks-api
+    restart: "no"
+    environment:
+      APP_MODULE: demo_app.tasks.app:app
+      PORT: "8000"
+      REDIS_HOST: tasks-redis
+      REDIS_PORT: "6379"
+      ACTIVE_BUGS: "${TASKS_BUGS:-}"
+    ports:
+      - "8002:8000"
+    depends_on:
+      tasks-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - tasks-net
+
+  # ---------------- App 3: Bookings (8003) ----------------
+  bookings-db:
+    image: postgres:16-alpine
+    container_name: bookings-db
+    restart: "no"
+    environment:
+      POSTGRES_USER: bookings
+      POSTGRES_PASSWORD: bookings_dev_password
+      POSTGRES_DB: bookings
+    ports:
+      - "54323:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookings -d bookings"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - bookings-net
+
+  bookings-api:
+    build:
+      context: .
+      dockerfile: demo_app/Dockerfile
+    container_name: bookings-api
+    restart: "no"
+    environment:
+      APP_MODULE: demo_app.bookings.app:app
+      PORT: "8000"
+      DB_HOST: bookings-db
+      DB_PORT: "5432"
+      ACTIVE_BUGS: "${BOOKINGS_BUGS:-}"
+    ports:
+      - "8003:8000"
+    depends_on:
+      bookings-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - bookings-net
+
+networks:
+  shop-net:
+  tasks-net:
+  bookings-net:

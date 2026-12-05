@@ -1,0 +1,13 @@
+{
+  "name": "tasks_login_and_add",
+  "max_latency_ms": 3000,
+  "steps": [
+    { "action": "goto", "path": "/" },
+    { "action": "fill", "selector": "#username", "value": "atharva" },
+    { "action": "click", "selector": "#login-btn" },
+    { "action": "assert_url", "contains": "/board" },
+    { "action": "fill", "selector": "#task-title", "value": "Deploy monitor" },
+    { "action": "click", "selector": "#add-task-btn" },
+    { "action": "assert_text", "selector": "#task-list", "contains": "Deploy monitor" }
+  ]
+}

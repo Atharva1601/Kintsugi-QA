@@ -1,0 +1,14 @@
+{
+  "name": "rag_ask",
+  "max_latency_ms": 8000,
+  "steps": [
+    { "action": "goto", "path": "/" },
+    {
+      "action": "request",
+      "method": "POST",
+      "path": "/api/ask",
+      "json_body": { "question": "What is role-based access control (RBAC)?" },
+      "expected_status": 200
+    }
+  ]
+}

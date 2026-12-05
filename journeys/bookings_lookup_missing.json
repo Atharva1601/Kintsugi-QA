@@ -1,0 +1,13 @@
+{
+  "name": "bookings_lookup_missing",
+  "max_latency_ms": 2500,
+  "ignore_http_statuses": [404],
+  "steps": [
+    {
+      "action": "request",
+      "method": "GET",
+      "path": "/api/bookings/BKG-DOES-NOT-EXIST",
+      "expected_status": 404
+    }
+  ]
+}

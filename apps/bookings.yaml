@@ -1,0 +1,69 @@
+# Kintsugi-QA config for Demo App 3: Bookings (port 8003)
+
+app: bookings
+base_url: http://localhost:8003
+
+journeys:
+  - name: bookings_reserve_slot
+    file: journeys/bookings_reserve_slot.json
+    critical: true
+  - name: bookings_cancel_and_rebook
+    file: journeys/bookings_cancel_and_rebook.json
+    critical: true
+  - name: bookings_double_slot
+    file: journeys/bookings_double_slot.json
+    critical: false
+  - name: bookings_past_date
+    file: journeys/bookings_past_date.json
+    critical: false
+  - name: bookings_lookup_missing
+    file: journeys/bookings_lookup_missing.json
+    critical: false
+
+health_checks:
+  - name: bookings_api
+    type: http
+    url: http://localhost:8003/health
+    every: 30s
+  - name: bookings_db
+    type: tcp
+    host: localhost
+    port: 54323
+    every: 30s
+
+failure_threshold: 3
+
+containers:
+  - bookings-api
+  - bookings-db
+
+allowed_actions:
+  - restart_container
+  - start_container
+  - unpause_container
+
+forbidden_actions:
+  - delete_data
+  - remove_volume
+  - scale_to_zero
+  - change_secrets
+
+diagnosis:
+  min_confidence: 0.7
+  max_retries: 2
+
+approval:
+  mode: always_ask
+  expires_after: 15m
+  authorized_user_ids:
+    - "${SLACK_APPROVER_USER_ID}"
+
+circuit_breaker:
+  max_restarts: 2
+  window: 1h
+
+alerts:
+  slack:
+    bot_token_env: SLACK_BOT_TOKEN
+    app_token_env: SLACK_APP_TOKEN
+    channel_id: "${SLACK_CHANNEL_ID}"

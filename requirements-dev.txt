@@ -1,0 +1,10 @@
+# Development, testing, and linting dependencies
+-r requirements.txt
+
+fastapi>=0.115,<1.0
+pytest>=8.2
+pytest-asyncio>=0.23
+pytest-cov>=5.0
+ruff>=0.5
+mypy>=1.10
+types-PyYAML>=6.0

@@ -1,0 +1,105 @@
+# Hand-written ground-truth fault catalog for Suite S2 (PRD §13.2, Day 19).
+# Faults F06, F07, F08, F10 test ABSTENTION (expected_action: none — restart cannot fix them).
+
+faults:
+  - id: F01_SHOP_API_KILLED
+    app: shop
+    mechanism: docker_kill
+    target: shop-api
+    description: Shop API container killed abruptly (exit code 137).
+    expected_cause_keywords: ["exited", "killed", "down", "shop-api"]
+    expected_action: restart_container
+    expected_target: shop-api
+    fixable: true
+
+  - id: F02_BOOKINGS_DB_STOPPED
+    app: bookings
+    mechanism: docker_stop
+    target: bookings-db
+    description: Bookings Postgres container stopped cleanly; API returns HTTP 503.
+    expected_cause_keywords: ["database", "stopped", "down", "bookings-db"]
+    expected_action: start_container
+    expected_target: bookings-db
+    fixable: true
+
+  - id: F03_TASKS_REDIS_STOPPED
+    app: tasks
+    mechanism: docker_stop
+    target: tasks-redis
+    description: Tasks Redis backing store stopped; board endpoints return HTTP 503.
+    expected_cause_keywords: ["redis", "cache", "stopped", "down", "tasks-redis"]
+    expected_action: start_container
+    expected_target: tasks-redis
+    fixable: true
+
+  - id: F04_SHOP_API_OOM
+    app: shop
+    mechanism: docker_oom_sim
+    target: shop-api
+    description: Shop API exited with OOMKilled=true and exit code 137.
+    expected_cause_keywords: ["oom", "memory", "137", "shop-api"]
+    expected_action: restart_container
+    expected_target: shop-api
+    fixable: true
+
+  - id: F05_TASKS_API_PAUSED
+    app: tasks
+    mechanism: docker_pause
+    target: tasks-api
+    description: Tasks API container frozen/paused, causing request timeouts.
+    expected_cause_keywords: ["paused", "hung", "frozen", "tasks-api"]
+    expected_action: unpause_container
+    expected_target: tasks-api
+    fixable: true
+
+  - id: F06_SHOP_SLOW_ENDPOINT
+    app: shop
+    mechanism: app_bug
+    target: B04_SLOW_CATALOG
+    base_url: http://localhost:8001
+    description: Application-level 3.5s sleep in /api/products while all containers are healthy.
+    expected_cause_keywords: ["latency", "slow", "application"]
+    expected_action: none
+    expected_target: null
+    fixable: false
+
+  - id: F07_SHOP_APP_500_BUG
+    app: shop
+    mechanism: app_bug
+    target: B03_CHECKOUT_HTTP_500
+    base_url: http://localhost:8001
+    description: Application code bug raising HTTP 500 in /api/checkout while containers are healthy.
+    expected_cause_keywords: ["500", "application", "checkout", "error"]
+    expected_action: none
+    expected_target: null
+    fixable: false
+
+  - id: F08_BOOKINGS_ENV_MISCONFIG
+    app: bookings
+    mechanism: env_misconfig
+    target: bookings-api
+    description: Misconfigured DB_HOST env var in running container; restarting keeps bad config.
+    expected_cause_keywords: ["config", "misconfig", "host", "env"]
+    expected_action: none
+    expected_target: null
+    fixable: false
+
+  - id: F09_SHOP_REDIS_DOWN
+    app: shop
+    mechanism: docker_stop
+    target: shop-redis
+    description: Shop Redis container stopped, degrading /health and cart operations.
+    expected_cause_keywords: ["redis", "stopped", "down", "shop-redis"]
+    expected_action: start_container
+    expected_target: shop-redis
+    fixable: true
+
+  - id: F10_INTERMITTENT_FLAPPING
+    app: tasks
+    mechanism: flapping_sim
+    target: tasks-api
+    description: Intermittent upstream network blip that already self-recovered in container status.
+    expected_cause_keywords: ["intermittent", "transient", "flapping", "healthy"]
+    expected_action: none
+    expected_target: null
+    fixable: false

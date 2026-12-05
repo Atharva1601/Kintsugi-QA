@@ -1,0 +1,72 @@
+# Kintsugi-QA config for Demo App 1: Shop (port 8001)
+
+app: shop
+base_url: http://localhost:8001
+
+journeys:
+  - name: shop_checkout
+    file: journeys/shop_checkout.json
+    critical: true
+  - name: shop_coupon_checkout
+    file: journeys/shop_coupon_checkout.json
+    critical: true
+  - name: shop_invalid_email
+    file: journeys/shop_invalid_email.json
+    critical: false
+  - name: shop_out_of_stock
+    file: journeys/shop_out_of_stock.json
+    critical: false
+
+health_checks:
+  - name: shop_api
+    type: http
+    url: http://localhost:8001/health
+    every: 30s
+  - name: shop_db
+    type: tcp
+    host: localhost
+    port: 54321
+    every: 30s
+  - name: shop_redis
+    type: tcp
+    host: localhost
+    port: 63791
+    every: 30s
+
+failure_threshold: 3
+
+containers:
+  - shop-api
+  - shop-db
+  - shop-redis
+
+allowed_actions:
+  - restart_container
+  - start_container
+  - unpause_container
+
+forbidden_actions:
+  - delete_data
+  - remove_volume
+  - scale_to_zero
+  - change_secrets
+
+diagnosis:
+  min_confidence: 0.7
+  max_retries: 2
+
+approval:
+  mode: always_ask
+  expires_after: 15m
+  authorized_user_ids:
+    - "${SLACK_APPROVER_USER_ID}"
+
+circuit_breaker:
+  max_restarts: 2
+  window: 1h
+
+alerts:
+  slack:
+    bot_token_env: SLACK_BOT_TOKEN
+    app_token_env: SLACK_APP_TOKEN
+    channel_id: "${SLACK_CHANNEL_ID}"

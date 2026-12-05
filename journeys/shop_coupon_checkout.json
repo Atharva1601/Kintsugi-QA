@@ -1,0 +1,15 @@
+{
+  "name": "shop_coupon_checkout",
+  "max_latency_ms": 3000,
+  "steps": [
+    { "action": "request", "method": "POST", "path": "/api/reset", "expected_status": 200 },
+    { "action": "goto", "path": "/" },
+    { "action": "click", "selector": "button[data-id='kbd-01']" },
+    { "action": "fill", "selector": "#coupon-code", "value": "SAVE10" },
+    { "action": "click", "selector": "#apply-coupon-btn" },
+    { "action": "assert_text", "selector": "#cart-summary", "contains": "Total: $90" },
+    { "action": "fill", "selector": "#email", "value": "coupon@example.com" },
+    { "action": "click", "selector": "#checkout-btn" },
+    { "action": "assert_text", "selector": "#result", "contains": "$90" }
+  ]
+}

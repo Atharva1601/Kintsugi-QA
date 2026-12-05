@@ -1,0 +1,13 @@
+{
+  "name": "tasks_create_and_complete",
+  "max_latency_ms": 3000,
+  "steps": [
+    { "action": "goto", "path": "/board" },
+    { "action": "fill", "selector": "#task-title", "value": "Verify healing flow" },
+    { "action": "select", "selector": "#task-priority", "value": "high" },
+    { "action": "click", "selector": "#add-task-btn" },
+    { "action": "assert_text", "selector": "#task-list", "contains": "Verify healing flow" },
+    { "action": "click", "selector": ".done-btn >> nth=0" },
+    { "action": "assert_text", "selector": "#stats-bar", "contains": "Done: 1" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "shop_out_of_stock",
+  "max_latency_ms": 2500,
+  "ignore_http_statuses": [409],
+  "steps": [
+    { "action": "goto", "path": "/" },
+    { "action": "click", "selector": "button[data-id='mon-04']" },
+    { "action": "assert_text", "selector": "#result", "contains": "Insufficient stock" }
+  ]
+}

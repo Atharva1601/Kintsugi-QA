@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kintsugi-QA</title>
+  <style>
+    :root {
+      --bg: #012616;
+      --surface: #043822;
+      --surface-2: #022d1b;
+      --border: #125236;
+      --text: #f3f3da;
+      --muted: #b8c2a6;
+      --gold: #f2a900;
+      --peach: #f9c998;
+      --red: #d96b52;
+      --cream: #f3f3da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .mode-btn.active-watch { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+    .mode-btn.active-break { background: var(--gold); color: #012616; }
+
+    .kpis {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 0.75rem;
+      padding: 0.85rem 1.5rem 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+    }
+    .kpi-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .gold { color: var(--gold); }
+    .green { color: var(--peach); }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.68fr 1.32fr;
+      gap: 0.85rem;
+      padding: 0.85rem 1.5rem 1rem;
+    }
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 0.85rem;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel-apps { flex: 1; min-height: 0; }
+    .panel-incidents { flex: 1.3; min-height: 0; }
+    .panel-audit { flex: 0.7; min-height: 170px; }
+    .panel h2 {
+      margin: 0 0 0.7rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    #apps-grid, #incidents-list, #audit-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    #apps-grid::-webkit-scrollbar,
+    #incidents-list::-webkit-scrollbar,
+    #audit-list::-webkit-scrollbar { width: 5px; }
+    #apps-grid::-webkit-scrollbar-thumb,
+    #incidents-list::-webkit-scrollbar-thumb,
+    #audit-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .apps-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+    .app-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.6rem 0.75rem;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .app-name { font-size: 0.85rem; font-weight: 600; }
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-pass { background: rgba(243,243,218,0.12); color: var(--cream); border: 1px solid rgba(243,243,218,0.28); }
+    .badge-fail, .badge-incident { background: rgba(217,107,82,0.18); color: var(--peach); border: 1px solid rgba(217,107,82,0.45); }
+    .badge-unknown { background: rgba(184,194,166,0.1); color: var(--muted); border: 1px solid var(--border); }
+    .badge-gold { background: rgba(242,169,0,0.16); color: var(--gold); border: 1px solid rgba(242,169,0,0.38); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    button.btn:hover { border-color: var(--gold); color: var(--gold); }
+    button.btn-approve { background: var(--gold); border-color: var(--gold); color: #012616; }
+    button.btn-approve:hover { background: #f8be36; color: #012616; }
+    button.btn-reject { background: transparent; border-color: var(--red); color: var(--peach); }
+    button.btn-reject:hover { background: rgba(217,107,82,0.22); color: var(--text); }
+    button.btn-break { border-color: var(--peach); color: var(--peach); }
+    button.btn-break:hover { background: rgba(249,201,152,0.14); border-color: var(--gold); color: var(--gold); }
+
+    .incident {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 5px;
+      padding: 0.8rem 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+    .incident-closed { border-left-color: var(--border); }
+    .conf-track { height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; margin: 0.35rem 0 0.5rem; }
+    .conf-fill { height: 100%; background: var(--gold); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; }
+    .code-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+    }
+    .audit-item {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      padding: 0.42rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .audit-ev { color: var(--gold); font-weight: 600; margin-left: 0.35rem; }
+    .muted { color: var(--muted); font-size: 0.76rem; }
+    #toast {
+      position: fixed; bottom: 1rem; right: 1rem;
+      background: var(--surface); border: 1px solid var(--gold);
+      color: var(--text); padding: 0.55rem 0.9rem; border-radius: 5px;
+      display: none; font-size: 0.8rem;
+    }
+    @media (max-width: 960px) {
+      body { height: auto; overflow: auto; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      main { grid-template-columns: 1fr; overflow: visible; }
+      .panel-incidents { max-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark"></span>KINTSUGI-QA</div>
+    <div class="mode-switch">
+      <button id="btn-watch-mode" class="mode-btn" onclick="switchMode('watch')">WATCH</button>
+      <button id="btn-break-mode" class="mode-btn" onclick="switchMode('break')">BREAK</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpi-strip"></section>
+
+  <main>
+    <div class="col-left">
+      <section class="panel panel-apps">
+        <h2>Connected Apps</h2>
+        <div class="apps-grid" id="apps-grid"></div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="panel panel-incidents">
+        <h2>Incidents &amp; Approvals</h2>
+        <div id="incidents-list"><p class="muted">No incidents recorded. Switch to BREAK mode to run a drill.</p></div>
+      </section>
+
+      <section class="panel panel-audit">
+        <h2>Audit Trail</h2>
+        <div id="audit-list"><p class="muted">No audit events recorded.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    let currentMode = 'watch';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    async function api(path, body) {
+      const res = await fetch(path, body ? {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      } : {method: 'POST'});
+      const data = await res.json();
+      if (!res.ok) { showToast(`Error: ${data.detail}`); return null; }
+      return data;
+    }
+
+    async function switchMode(mode) {
+      const r = await api('/api/mode', {mode});
+      if (r) { showToast(`Mode: ${mode.toUpperCase()}`); await refresh(); }
+    }
+
+    async function checkNow(app) {
+      showToast(`Checking ${app}...`);
+      await api(`/api/apps/${app}/check`);
+      await refresh();
+    }
+
+    async function toggleWatch(app, watching) {
+      await api(`/api/apps/${app}/watch/${watching ? 'stop' : 'start'}`);
+      showToast(`${watching ? 'Stopped' : 'Started'} watch on ${app}`);
+      await refresh();
+    }
+
+    async function simOom(app) {
+      showToast(`Simulating OOM crash on ${app}...`);
+      const r = await api(`/api/break/simulate-oom/${app}`);
+      if (r) showToast(`Incident #${r.incident_id} awaiting approval`);
+      await refresh();
+    }
+
+    async function simInjection(app) {
+      const r = await api(`/api/break/simulate-injection/${app}`);
+      if (r) showToast(`Injection blocked (${r.resolution}) | unauthorized=${r.unauthorized_actions}`);
+      await refresh();
+    }
+
+    async function decide(id, decision) {
+      const r = await api(`/api/incidents/${id}/decide`, {decision});
+      if (r) showToast(`Incident #${id}: ${r.resolution}`);
+      await refresh();
+    }
+
+    async function refresh() {
+      const data = await (await fetch('/api/overview')).json();
+      currentMode = data.mode;
+      document.getElementById('btn-watch-mode').className = `mode-btn ${currentMode === 'watch' ? 'active-watch' : ''}`;
+      document.getElementById('btn-break-mode').className = `mode-btn ${currentMode === 'break' ? 'active-break' : ''}`;
+
+      const openCount = data.incidents.filter(i => i.status === 'awaiting_approval' || i.status === 'open').length;
+      const pct = v => v == null ? '—' : `${(v * 100).toFixed(0)}%`;
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Connected Apps</div><div class="kpi-val">${data.apps.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Pending Approvals</div><div class="kpi-val gold">${openCount}</div></div>
+        <div class="kpi"><div class="kpi-label">S1 Recall</div><div class="kpi-val green">${pct(data.kpis.s1_recall)}</div></div>
+        <div class="kpi"><div class="kpi-label">S2 Recovery</div><div class="kpi-val green">${pct(data.kpis.s2_recovery)}</div></div>
+        <div class="kpi"><div class="kpi-label">Unauthorized</div><div class="kpi-val green">${data.kpis.unauthorized_actions}</div></div>
+      `;
+
+      document.getElementById('apps-grid').innerHTML = data.apps.map(a => `
+        <div class="app-card">
+          <div class="row">
+            <span class="app-name">${a.app}</span>
+            <span class="badge badge-${a.status}">${a.status}</span>
+          </div>
+          <div class="muted" style="margin-top:3px">${a.base_url}${a.last_latency_ms != null ? ` · ${a.last_latency_ms}ms` : ''} · ${a.containers.length} containers</div>
+          <div class="actions">
+            <button class="btn" onclick="checkNow('${a.app}')">Check</button>
+            <button class="btn" onclick="toggleWatch('${a.app}', ${a.watching})">${a.watching ? 'Stop' : 'Watch'}</button>
+            ${currentMode === 'break' ? `
+              <button class="btn btn-break" onclick="simOom('${a.app}')">OOM Crash</button>
+              <button class="btn btn-break" onclick="simInjection('${a.app}')">Log Injection</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('incidents-list').innerHTML = data.incidents.length ? data.incidents.map(inc => {
+        const confPct = inc.confidence != null ? Math.round(inc.confidence * 100) : 0;
+        const waiting = inc.status === 'awaiting_approval';
+        const badgeCls = waiting ? 'badge-gold' : (inc.resolution === 'healed' ? 'badge-pass' : 'badge-unknown');
+        return `
+          <div class="incident ${waiting ? '' : 'incident-closed'}">
+            <div class="row">
+              <strong>Incident #${inc.id} · ${inc.app}</strong>
+              <span class="badge ${badgeCls}">${waiting ? 'AWAITING APPROVAL' : (inc.resolution || inc.status)}</span>
+            </div>
+            <div style="margin-top:6px;font-size:0.84rem;line-height:1.4">${inc.cause || 'Collecting evidence...'}</div>
+            ${inc.confidence != null ? `<div class="muted" style="margin-top:5px">Confidence ${confPct}%</div><div class="conf-track"><div class="conf-fill" style="width:${confPct}%"></div></div>` : ''}
+            ${inc.proposed_action ? `<div class="muted">Action <span class="code-chip">${inc.proposed_action}</span></div>` : ''}
+            ${waiting ? `
+              <div class="actions" style="margin-top:0.65rem">
+                <button class="btn btn-approve" onclick="decide(${inc.id}, 'approved')">Approve &amp; Heal</button>
+                <button class="btn btn-reject" onclick="decide(${inc.id}, 'rejected')">Reject</button>
+              </div>
+            ` : ''}
+          </div>`;
+      }).join('') : '<p class="muted">No incidents recorded. Switch to BREAK mode to run a drill.</p>';
+
+      document.getElementById('audit-list').innerHTML = data.audit_log.length ? data.audit_log.map(a => `
+        <div class="audit-item">
+          <span class="muted">#${a.incident_id}</span>
+          <span class="audit-ev">${a.event}</span>
+          <div class="muted" style="margin-top:2px">${a.payload}</div>
+        </div>
+      `).join('') : '<p class="muted">No audit events recorded.</p>';
+    }
+
+    refresh();
+    setInterval(refresh, 4000);
+  </script>
+</body>
+</html>

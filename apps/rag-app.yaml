@@ -1,0 +1,68 @@
+# Config-only onboarding for your standalone RAG application (Week 6, Days 36-37).
+# Adjust URLs, container names, or JSON field names here — zero framework code changes needed.
+
+app: rag-app
+base_url: http://localhost:8000
+
+journeys:
+  - name: rag_ask
+    file: journeys/rag_ask.json
+    critical: true
+
+health_checks:
+  - name: rag_api
+    type: http
+    url: http://localhost:8000/health
+    every: 30s
+  - name: rag_vectordb
+    type: tcp
+    host: localhost
+    port: 6333
+    every: 30s
+  - name: rag_canary
+    type: canary_question
+    url: http://localhost:8000/api/ask
+    question: "What is role-based access control (RBAC)?"
+    question_field: question
+    answer_field: answer
+    min_answer_chars: 10
+    expect: non_empty
+    every: 5m
+
+failure_threshold: 3
+
+containers:
+  - rag-api
+  - qdrant
+  - redis
+
+allowed_actions:
+  - restart_container
+  - start_container
+  - unpause_container
+
+forbidden_actions:
+  - delete_data
+  - remove_volume
+  - scale_to_zero
+  - change_secrets
+
+diagnosis:
+  min_confidence: 0.7
+  max_retries: 2
+
+approval:
+  mode: always_ask
+  expires_after: 15m
+  authorized_user_ids:
+    - "${SLACK_APPROVER_USER_ID}"
+
+circuit_breaker:
+  max_restarts: 2
+  window: 1h
+
+alerts:
+  slack:
+    bot_token_env: SLACK_BOT_TOKEN
+    app_token_env: SLACK_APP_TOKEN
+    channel_id: "${SLACK_CHANNEL_ID}"

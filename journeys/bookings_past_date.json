@@ -1,0 +1,14 @@
+{
+  "name": "bookings_past_date",
+  "max_latency_ms": 2500,
+  "ignore_http_statuses": [422],
+  "steps": [
+    {
+      "action": "request",
+      "method": "POST",
+      "path": "/api/book",
+      "json_body": { "name": "Past Guest", "service": "consultation", "day": "2020-01-01", "slot": "09:00" },
+      "expected_status": 422
+    }
+  ]
+}

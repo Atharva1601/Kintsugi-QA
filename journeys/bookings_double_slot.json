@@ -1,0 +1,22 @@
+{
+  "name": "bookings_double_slot",
+  "max_latency_ms": 3000,
+  "ignore_http_statuses": [409],
+  "steps": [
+    { "action": "request", "method": "POST", "path": "/api/reset", "expected_status": 200 },
+    {
+      "action": "request",
+      "method": "POST",
+      "path": "/api/book",
+      "json_body": { "name": "First", "service": "physio", "day": "2099-02-01", "slot": "14:00" },
+      "expected_status": 200
+    },
+    {
+      "action": "request",
+      "method": "POST",
+      "path": "/api/book",
+      "json_body": { "name": "Second", "service": "physio", "day": "2099-02-01", "slot": "14:00" },
+      "expected_status": 409
+    }
+  ]
+}

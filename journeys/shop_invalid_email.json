@@ -1,0 +1,12 @@
+{
+  "name": "shop_invalid_email",
+  "max_latency_ms": 2500,
+  "ignore_http_statuses": [422],
+  "steps": [
+    { "action": "goto", "path": "/" },
+    { "action": "click", "selector": "button[data-id='mse-02']" },
+    { "action": "fill", "selector": "#email", "value": "not-an-email" },
+    { "action": "click", "selector": "#checkout-btn" },
+    { "action": "assert_text", "selector": "#result", "contains": "Invalid email" }
+  ]
+}

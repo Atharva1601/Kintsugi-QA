@@ -1,0 +1,15 @@
+{
+  "name": "bookings_reserve_slot",
+  "max_latency_ms": 3000,
+  "steps": [
+    { "action": "request", "method": "POST", "path": "/api/reset", "expected_status": 200 },
+    { "action": "goto", "path": "/" },
+    { "action": "request", "method": "GET", "path": "/api/slots?day=2099-01-15&service=consultation", "expected_status": 200 },
+    { "action": "fill", "selector": "#guest-name", "value": "Atharva" },
+    { "action": "fill", "selector": "#guest-email", "value": "atharva@example.com" },
+    { "action": "select", "selector": "#booking-service", "value": "consultation" },
+    { "action": "select", "selector": "#booking-slot", "value": "09:00" },
+    { "action": "click", "selector": "#book-btn" },
+    { "action": "assert_text", "selector": "#confirmation-banner", "contains": "Confirmed: BKG-" }
+  ]
+}

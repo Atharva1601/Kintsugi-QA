@@ -1,0 +1,12 @@
+{
+  "name": "shop_checkout",
+  "max_latency_ms": 2500,
+  "steps": [
+    { "action": "request", "method": "POST", "path": "/api/reset", "expected_status": 200 },
+    { "action": "goto", "path": "/" },
+    { "action": "click", "selector": "button[data-id='kbd-01']" },
+    { "action": "fill", "selector": "#email", "value": "buyer@example.com" },
+    { "action": "click", "selector": "#checkout-btn" },
+    { "action": "assert_text", "selector": "#result", "contains": "Order confirmed" }
+  ]
+}

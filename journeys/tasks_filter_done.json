@@ -1,0 +1,11 @@
+{
+  "name": "tasks_filter_done",
+  "max_latency_ms": 3000,
+  "steps": [
+    { "action": "goto", "path": "/board" },
+    { "action": "fill", "selector": "#task-title", "value": "Pending backlog item" },
+    { "action": "click", "selector": "#add-task-btn" },
+    { "action": "select", "selector": "#status-filter", "value": "done" },
+    { "action": "assert_not_text", "selector": "#task-list", "contains": "Pending backlog item" }
+  ]
+}
